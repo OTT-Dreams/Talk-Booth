@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk Booth — English Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12141a;
+    --panel:#1b1e27;
+    --panel-2:#232733;
+    --line:#2c3140;
+    --cream:#f2efe9;
+    --muted:#8b90a0;
+    --amber:#f5a623;
+    --amber-dim:#7a5518;
+    --teal:#6fcf97;
+    --red:#e0645a;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    color:var(--cream);
+    font-family:'Space Grotesk',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:760px;
+    margin:0 auto;
+    padding:28px 20px 60px;
+  }
+  .brand{
+    display:flex;align-items:center;gap:12px;margin-bottom:34px;
+  }
+  .brand .dot{
+    width:10px;height:10px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 10px var(--amber);
+  }
+  .brand h1{
+    font-family:'Archivo Black',sans-serif;
+    font-size:20px;letter-spacing:0.5px;margin:0;
+  }
+  .brand span{color:var(--muted);font-size:13px;font-family:'IBM Plex Mono',monospace;}
+
+  .screen{display:none;animation:fade .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .hero{margin-bottom:36px;}
+  .hero h2{
+    font-family:'Archivo Black',sans-serif;
+    font-size:clamp(32px,7vw,48px);
+    line-height:1.05;
+    margin:0 0 12px;
+  }
+  .hero h2 .accent{color:var(--amber);}
+  .hero p{color:var(--muted);font-size:16px;max-width:46ch;line-height:1.5;}
+
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px;}
+  @media(max-width:560px){.cards{grid-template-columns:1fr;}}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:24px;
+    cursor:pointer;
+    transition:border-color .2s, transform .2s;
+    text-align:left;
+  }
+  .card:hover{border-color:var(--amber);transform:translateY(-2px);}
+  .card .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;color:var(--amber);letter-spacing:1px;text-transform:uppercase;
+  }
+  .card h3{font-size:21px;margin:10px 0 8px;font-family:'Archivo Black',sans-serif;font-weight:400;}
+  .card p{color:var(--muted);font-size:14px;margin:0;line-height:1.5;}
+
+  .backbar{display:flex;align-items:center;gap:10px;margin-bottom:24px;}
+  .backbtn{
+    background:none;border:1px solid var(--line);color:var(--muted);
+    border-radius:8px;padding:7px 12px;font-family:'Space Grotesk';font-size:13px;cursor:pointer;
+  }
+  .backbtn:hover{color:var(--cream);border-color:var(--muted);}
+
+  .levels{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+  .level-chip{
+    flex:1;min-width:140px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:20px;cursor:pointer;text-align:center;transition:.2s;
+  }
+  .level-chip:hover{border-color:var(--amber);}
+  .level-chip .dots{margin-bottom:10px;}
+  .level-chip .dots span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--line);margin:0 2px;}
+  .level-chip[data-level="easy"] .dots span:nth-child(1){background:var(--teal);}
+  .level-chip[data-level="medium"] .dots span:nth-child(1),
+  .level-chip[data-level="medium"] .dots span:nth-child(2){background:var(--amber);}
+  .level-chip[data-level="hard"] .dots span{background:var(--red);}
+  .level-chip strong{display:block;font-size:17px;font-family:'Archivo Black';font-weight:400;}
+  .level-chip small{color:var(--muted);font-size:12px;}
+
+  .booth{
+    background:var(--panel);border:1px solid var(--line);border-radius:16px;
+    padding:32px 28px;text-align:center;position:relative;overflow:hidden;
+  }
+  .onair{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:2px;
+    padding:6px 14px;border-radius:20px;border:1px solid var(--line);color:var(--muted);
+    margin-bottom:20px;
+  }
+  .onair .ring{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .onair.live{color:var(--amber);border-color:var(--amber-dim);background:rgba(245,166,35,0.08);}
+  .onair.live .ring{background:var(--amber);box-shadow:0 0 8px var(--amber);animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .topic-label{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--amber);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+  .topic-text{font-family:'Archivo Black',sans-serif;font-size:clamp(22px,5vw,30px);line-height:1.25;margin:0 0 24px;font-weight:400;}
+
+  .timer{
+    font-family:'IBM Plex Mono',monospace;font-size:56px;font-weight:600;
+    letter-spacing:2px;margin:8px 0 6px;
+  }
+  .timer.warn{color:var(--red);}
+  .timer-caption{color:var(--muted);font-size:13px;margin-bottom:22px;}
+
+  .vu{display:flex;gap:4px;justify-content:center;align-items:flex-end;height:34px;margin-bottom:24px;}
+  .vu span{width:5px;background:var(--line);border-radius:2px;height:6px;transition:height .12s;}
+  .vu.live span{background:var(--amber);}
+
+  .btn{
+    font-family:'Space Grotesk';font-weight:600;font-size:15px;
+    padding:13px 26px;border-radius:10px;border:none;cursor:pointer;
+    background:var(--amber);color:#1a1300;
+  }
+  .btn:hover{filter:brightness(1.08);}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--cream);}
+  .btn.ghost:hover{border-color:var(--muted);}
+  .btn:disabled{opacity:.5;cursor:not-allowed;}
+  .row-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;}
+
+  .transcript-live{
+    text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;margin-top:18px;font-size:14px;color:var(--muted);min-height:44px;line-height:1.5;
+  }
+  .transcript-live b{color:var(--cream);font-weight:500;}
+
+  .paragraph-box{
+    text-align:left;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;font-size:17px;line-height:1.7;margin-bottom:22px;
+  }
+  .paragraph-box .w{transition:.2s;}
+  .paragraph-box .w.hit{color:var(--teal);}
+  .paragraph-box .w.miss{color:var(--red);text-decoration:line-through;opacity:.7;}
+
+  textarea.fallback{
+    width:100%;min-height:100px;background:var(--panel-2);border:1px solid var(--line);
+    color:var(--cream);border-radius:10px;padding:14px;font-family:'Space Grotesk';font-size:14px;
+    margin-top:16px;resize:vertical;
+  }
+  .fallback-note{font-size:12px;color:var(--muted);margin-top:8px;font-family:'IBM Plex Mono',monospace;}
+
+  .loader{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);padding:40px 0;font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .spinner{width:16px;height:16px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--amber);animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .result{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;}
+  .score-hero{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;}
+  .score-hero .num{font-family:'Archivo Black';font-size:56px;color:var(--amber);}
+  .score-hero .lbl{color:var(--muted);font-size:13px;font-family:'IBM Plex Mono',monospace;}
+  .bars{display:grid;gap:12px;margin-bottom:26px;}
+  .bar-row{display:grid;grid-template-columns:110px 1fr 34px;align-items:center;gap:10px;}
+  .bar-row .name{font-size:13px;color:var(--muted);}
+  .bar-track{height:7px;background:var(--panel-2);border-radius:4px;overflow:hidden;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--amber),var(--teal));border-radius:4px;}
+  .bar-row .val{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--cream);text-align:right;}
+
+  .section-title{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--amber);margin:22px 0 10px;}
+  .feedback-text{font-size:14.5px;line-height:1.6;color:#d6d3cc;}
+  .fix-item{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px;}
+  .fix-item .orig{color:var(--red);text-decoration:line-through;font-size:13.5px;}
+  .fix-item .corr{color:var(--teal);font-size:14px;font-weight:500;margin-top:3px;}
+  .fix-item .why{color:var(--muted);font-size:12.5px;margin-top:5px;}
+  ul.plain{margin:0;padding-left:18px;color:#d6d3cc;font-size:14px;line-height:1.7;}
+
+  .footer-note{margin-top:40px;text-align:center;color:var(--muted);font-size:12px;font-family:'IBM Plex Mono',monospace;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="brand"><div class="dot"></div><h1>TALK BOOTH</h1><span>english practice studio</span></div>
+
+  <!-- HOME -->
+  <div class="screen active" id="screen-home">
+    <div class="hero">
+      <h2>Practice speaking.<br><span class="accent">Fix it live.</span></h2>
+      <p>Pick a topic, think for 5 minutes, then speak for 1 — or read a paragraph aloud. Get honest AI feedback right after.</p>
+    </div>
+    <div class="cards">
+      <div class="card" onclick="goLevel('speak')">
+        <div class="tag">Mode 01</div>
+        <h3>Speaking Practice</h3>
+        <p>Random topic → 5 min prep → 1 min recorded answer → grammar &amp; fluency feedback.</p>
+      </div>
+      <div class="card" onclick="goLevel('read')">
+        <div class="tag">Mode 02</div>
+        <h3>Reading Practice</h3>
+        <p>A paragraph appears → read it aloud → get an accuracy score and pronunciation tips.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVEL SELECT -->
+  <div class="screen" id="screen-level">
+    <div class="backbar"><button class="backbtn" onclick="goHome()">← Back</button></div>
+    <div class="hero" style="margin-bottom:6px;">
+      <h2 id="level-title" style="font-size:32px;">Choose a level</h2>
+      <p>Difficulty changes the topic depth or the paragraph's vocabulary and length.</p>
+    </div>
+    <div class="levels">
+      <div class="level-chip" data-level="easy" onclick="startFlow('easy')">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <strong>Easy</strong><small>everyday topics, simple words</small>
+      </div>
+      <div class="level-chip" data-level="medium" onclick="startFlow('medium')">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <strong>Medium</strong><small>opinions, some abstract ideas</small>
+      </div>
+      <div class="level-chip" data-level="hard" onclick="startFlow('hard')">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <strong>Hard</strong><small>complex issues, rich vocabulary</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEAK PREP / RECORD -->
+  <div class="screen" id="screen-speak">
+    <div class="backbar"><button class="backbtn" onclick="goHome()">← Back</button></div>
+    <div class="booth">
+      <div class="onair" id="speak-onair"><div class="ring"></div><span id="onair-text">STANDBY</span></div>
+      <div class="topic-label" id="speak-level-label">Easy Level</div>
+      <p class="topic-text" id="speak-topic">Loading topic…</p>
+
+      <div id="speak-prep-block">
+        <div class="timer" id="prep-timer">5:00</div>
+        <div class="timer-caption">Think about what you'll say. Recording starts automatically when this hits zero.</div>
+        <div class="row-btns">
+          <button class="btn" id="skip-prep-btn" onclick="skipPrep()">Start recording now</button>
+        </div>
+      </div>
+
+      <div id="speak-record-block" style="display:none;">
+        <div class="vu" id="vu-meter"></div>
+        <div class="timer" id="record-timer">1:00</div>
+        <div class="timer-caption">Speak in English about the topic above.</div>
+        <div class="row-btns">
+          <button class="btn ghost" onclick="stopSpeakRecording()">Stop &amp; submit early</button>
+        </div>
+        <div class="transcript-live" id="speak-live-transcript"><b>Heard so far:</b> <span id="speak-live-text">…</span></div>
+        <div id="speak-fallback-wrap" style="display:none;">
+          <textarea class="fallback" id="speak-fallback-text" placeholder="Microphone not available — type roughly what you said here instead."></textarea>
+          <div class="fallback-note">MIC UNAVAILABLE — TYPE INSTEAD, THEN SUBMIT</div>
+          <div class="row-btns" style="margin-top:10px;">
+            <button class="btn" onclick="submitSpeakFallback()">Submit for feedback</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEAK RESULT -->
+  <div class="screen" id="screen-speak-result">
+    <div class="backbar"><button class="backbtn" onclick="goHome()">← Back to home</button></div>
+    <div id="speak-result-loading" class="loader"><div class="spinner"></div> Reviewing your answer…</div>
+    <div id="speak-result-content" style="display:none;"></div>
+    <div class="row-btns" style="margin-top:20px;">
+      <button class="btn ghost" onclick="goLevel('speak')">New topic</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>
+  </div>
+
+  <!-- READ -->
+  <div class="screen" id="screen-read">
+    <div class="backbar"><button class="backbtn" onclick="goHome()">← Back</button></div>
+    <div class="booth" style="text-align:left;">
+      <div class="onair" id="read-onair" style="margin-bottom:16px;"><div class="ring"></div><span id="read-onair-text">STANDBY</span></div>
+      <div class="topic-label" id="read-level-label">Easy Level</div>
+      <div class="paragraph-box" id="read-paragraph">Loading paragraph…</div>
+
+      <div id="read-idle-block" style="text-align:center;">
+        <div class="row-btns"><button class="btn" onclick="startReadRecording()">Start reading</button></div>
+      </div>
+
+      <div id="read-record-block" style="display:none;text-align:center;">
+        <div class="vu" id="read-vu-meter"></div>
+        <div class="timer" id="read-timer">0:00</div>
+        <div class="timer-caption">Read the paragraph above aloud. Tap stop when you finish.</div>
+        <div class="row-btns"><button class="btn" onclick="stopReadRecording()">I'm done — check my reading</button></div>
+        <div id="read-fallback-wrap" style="display:none;">
+          <textarea class="fallback" id="read-fallback-text" placeholder="Microphone not available — type roughly what you read/said here instead."></textarea>
+          <div class="fallback-note">MIC UNAVAILABLE — TYPE INSTEAD, THEN SUBMIT</div>
+          <div class="row-btns" style="margin-top:10px;">
+            <button class="btn" onclick="submitReadFallback()">Submit for feedback</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- READ RESULT -->
+  <div class="screen" id="screen-read-result">
+    <div class="backbar"><button class="backbtn" onclick="goHome()">← Back to home</button></div>
+    <div id="read-result-loading" class="loader"><div class="spinner"></div> Checking your reading…</div>
+    <div id="read-result-content" style="display:none;"></div>
+    <div class="row-btns" style="margin-top:20px;">
+      <button class="btn ghost" onclick="goLevel('read')">New paragraph</button>
+      <button class="btn" onclick="goHome()">Home</button>
+    </div>
+  </div>
+
+  <div class="footer-note">Speech is processed in your browser. Nothing is recorded permanently.</div>
+</div>
+
+<script>
+/* ---------------- CONTENT ---------------- */
+const TOPICS = {
+  easy: ["My family","My favorite food","My daily routine","A hobby I enjoy","My best friend",
+    "My favorite season","A place I want to visit","My favorite movie","My weekend plans","My pet",
+    "My favorite color, and why","A memorable birthday","My school or college","My shopping habits","My morning routine"],
+  medium: ["Social media's impact on young people","A skill I want to learn this year","Traveling alone vs. traveling with friends",
+    "Why reading books still matters","A challenge I overcame","My dream job and why","Balancing work and personal life",
+    "How technology has changed daily life","The value of teamwork","A person who inspires me",
+    "Living in a city vs. living in a village","My experience with online learning","Why health matters more than we think",
+    "A lesson I learned from a failure","My favorite way to relax"],
+  hard: ["The impact of AI on future employment","Climate change and individual responsibility","Should social media be regulated by governments",
+    "The role of education in reducing inequality","Work-life balance in a hyper-competitive world","Ethical dilemmas created by new technology",
+    "The future of remote work","Cultural identity in a globalized world","The pros and cons of globalization",
+    "Mental health awareness in modern society","How media shapes public opinion","Sustainable development vs. economic growth",
+    "The government's role in driving innovation","Freedom of speech in the digital age","How technology is changing human relationships"]
+};
+
+const PARAGRAPHS = {
+  easy: [
+    "Every morning, I wake up at six o'clock. I drink a glass of water and go for a short walk. After that, I have breakfast with my family. We usually eat eggs, bread, and tea. Then I get ready and leave for work.",
+    "My city has a big park near my house. I like to go there on weekends. Many people walk their dogs, play games, or just sit and talk. There are tall trees and a small lake in the middle of the park.",
+    "I have a younger sister who loves painting. She spends hours drawing pictures of animals and flowers. Last month, she won a small prize at her school art show. Our whole family was very proud of her.",
+    "On Sundays, I usually cook lunch for my family. My favorite dish to make is fried rice with vegetables. It is easy to prepare and everyone enjoys it. After lunch, we often watch a movie together."
+  ],
+  medium: [
+    "Over the past decade, smartphones have completely changed the way people communicate. Instead of writing letters or making phone calls, most of us now send quick messages or voice notes. While this makes communication faster, some people argue that it has made conversations shallower. Face-to-face interaction is becoming rarer, especially among younger generations who grew up with constant access to the internet. Even so, technology has also connected families across long distances, allowing them to stay in touch despite living in different countries.",
+    "Many students today struggle to balance academic pressure with their mental well-being. Deadlines, exams, and competition can create constant stress, and not every student has the tools to manage it effectively. Schools are slowly beginning to introduce counseling services and stress-management workshops, but experts believe more needs to be done. Simple changes, such as reducing homework load or encouraging open conversations about mental health, could make a significant difference in how students experience their education.",
+    "Urban migration has reshaped cities across the world. As more people move from villages to cities in search of better opportunities, infrastructure often struggles to keep up with the growing population. Housing prices rise, traffic increases, and public services become stretched thin. At the same time, cities benefit from a larger workforce and greater cultural diversity. Finding a balance between growth and sustainability remains one of the biggest challenges for city planners today."
+  ],
+  hard: [
+    "The rapid advancement of artificial intelligence has sparked intense debate about its long-term consequences for the global workforce. Proponents argue that automation will eliminate repetitive, low-value tasks, freeing humans to focus on creative and strategic work that machines cannot easily replicate. Critics, however, warn that entire industries could be disrupted faster than new job categories can emerge, leaving millions without a clear path to reemployment. Governments and institutions are now grappling with difficult questions: how should displaced workers be retrained, who bears the financial responsibility, and what social safety nets are necessary to prevent widespread economic hardship during this transition?",
+    "Globalization has undeniably accelerated the exchange of goods, ideas, and capital across borders, lifting millions out of poverty while simultaneously exposing local economies to volatile international markets. Advocates emphasize the efficiency gains and cultural cross-pollination that emerge when barriers to trade are reduced. Critics counter that this interconnectedness disproportionately benefits multinational corporations and wealthier nations, often at the expense of local industries, traditional livelihoods, and environmental sustainability. Reconciling the economic advantages of an integrated world economy with the need to protect vulnerable communities remains one of the defining policy challenges of our era.",
+    "Freedom of expression in the digital age presents a paradox that earlier generations never had to confront: the same platforms that empower ordinary citizens to voice dissent and organize social movements also enable the rapid spread of misinformation and coordinated harassment. Regulators face the delicate task of curbing genuinely harmful content without sliding into censorship that stifles legitimate discourse. This tension is further complicated by the fact that algorithms, designed to maximize engagement, often amplify sensational or polarizing content regardless of its accuracy, raising uncomfortable questions about who should be accountable for what circulates online."
+  ]
+};
+
+let state = { mode:null, level:null, topic:null, paragraph:null,
+  transcript:"", recognition:null, prepInterval:null, recordInterval:null,
+  recordSeconds:60, readSeconds:0, vuInterval:null };
+
+/* ---------------- NAV ---------------- */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){ cleanupAll(); showScreen('screen-home'); }
+function goLevel(mode){ state.mode = mode; showScreen('screen-level');
+  document.getElementById('level-title').textContent = mode==='speak' ? "Pick a level to speak about" : "Pick a level to read";
+}
+function startFlow(level){
+  state.level = level;
+  if(state.mode==='speak'){ setupSpeak(); showScreen('screen-speak'); }
+  else{ setupRead(); showScreen('screen-read'); }
+}
+
+function cleanupAll(){
+  clearInterval(state.prepInterval); clearInterval(state.recordInterval); clearInterval(state.vuInterval);
+  if(state.recognition){ try{state.recognition.stop();}catch(e){} state.recognition=null; }
+}
+
+/* ---------------- SPEECH RECOGNITION SETUP ---------------- */
+function getRecognition(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r = new SR();
+  r.lang = 'en-US';
+  r.continuous = true;
+  r.interimResults = true;
+  return r;
+}
+
+/* ---------------- SPEAKING FLOW ---------------- */
+function setupSpeak(){
+  const list = TOPICS[state.level];
+  state.topic = list[Math.floor(Math.random()*list.length)];
+  document.getElementById('speak-topic').textContent = state.topic;
+  document.getElementById('speak-level-label').textContent = state.level[0].toUpperCase()+state.level.slice(1)+" Level · Speaking";
+  document.getElementById('speak-prep-block').style.display='block';
+  document.getElementById('speak-record-block').style.display='none';
+  document.getElementById('speak-fallback-wrap').style.display='none';
+  document.getElementById('speak-live-text').textContent='…';
+  setOnAir('speak-onair','onair-text',false);
+  buildVu('vu-meter');
+
+  let prepLeft = 300; // 5 min
+  updatePrepTimer(prepLeft);
+  clearInterval(state.prepInterval);
+  state.prepInterval = setInterval(()=>{
+    prepLeft--;
+    updatePrepTimer(prepLeft);
+    if(prepLeft<=0){ clearInterval(state.prepInterval); beginSpeakRecording(); }
+  },1000);
+}
+function updatePrepTimer(s){
+  const m = Math.floor(s/60), sec = s%60;
+  document.getElementById('prep-timer').textContent = m+":"+String(sec).padStart(2,'0');
+}
+function skipPrep(){ clearInterval(state.prepInterval); beginSpeakRecording(); }
+
+function beginSpeakRecording(){
+  document.getElementById('speak-prep-block').style.display='none';
+  document.getElementById('speak-record-block').style.display='block';
+  setOnAir('speak-onair','onair-text',true);
+  state.transcript = "";
+  state.recordSeconds = 60;
+  updateRecordTimer(state.recordSeconds);
+  animateVu('vu-meter',true);
+
+  const rec = getRecognition();
+  if(rec){
+    state.recognition = rec;
+    let finalText = "";
+    rec.onresult = (e)=>{
+      let interim = "";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) finalText += t + " ";
+        else interim += t;
+      }
+      state.transcript = (finalText + " " + interim).trim();
+      document.getElementById('speak-live-text').textContent = state.transcript || "…";
+    };
+    rec.onerror = ()=>{ showSpeakFallback(); };
+    rec.onend = ()=>{ /* may auto end; restart if still recording */
+      if(document.getElementById('speak-record-block').style.display==='block' && state.recordSeconds>0){
+        try{ rec.start(); }catch(e){}
+      }
+    };
+    try{ rec.start(); }catch(e){ showSpeakFallback(); }
+  } else {
+    showSpeakFallback();
+  }
+
+  clearInterval(state.recordInterval);
+  state.recordInterval = setInterval(()=>{
+    state.recordSeconds--;
+    updateRecordTimer(state.recordSeconds);
+    if(state.recordSeconds<=0){ clearInterval(state.recordInterval); stopSpeakRecording(); }
+  },1000);
+}
+function updateRecordTimer(s){
+  const m=Math.floor(s/60), sec=s%60;
+  const el = document.getElementById('record-timer');
+  el.textContent = m+":"+String(sec).padStart(2,'0');
+  el.classList.toggle('warn', s<=10);
+}
+function showSpeakFallback(){
+  document.getElementById('speak-fallback-wrap').style.display='block';
+}
+function stopSpeakRecording(){
+  clearInterval(state.recordInterval);
+  animateVu('vu-meter',false);
+  setOnAir('speak-onair','onair-text',false);
+  if(state.recognition){ try{state.recognition.onend=null; state.recognition.stop();}catch(e){} }
+  const finalTranscript = state.transcript.trim();
+  if(!finalTranscript){ showSpeakFallback(); return; }
+  goSpeakResult(finalTranscript);
+}
+function submitSpeakFallback(){
+  const txt = document.getElementById('speak-fallback-text').value.trim();
+  if(!txt){ alert('Please type something first.'); return; }
+  clearInterval(state.recordInterval);
+  goSpeakResult(txt);
+}
+
+function goSpeakResult(transcript){
+  showScreen('screen-speak-result');
+  document.getElementById('speak-result-loading').style.display='flex';
+  document.getElementById('speak-result-content').style.display='none';
+  fetchSpeakFeedback(state.topic, state.level, transcript);
+}
+
+/* ---------------- READING FLOW ---------------- */
+function setupRead(){
+  const list = PARAGRAPHS[state.level];
+  state.paragraph = list[Math.floor(Math.random()*list.length)];
+  document.getElementById('read-paragraph').textContent = state.paragraph;
+  document.getElementById('read-level-label').textContent = state.level[0].toUpperCase()+state.level.slice(1)+" Level · Reading";
+  document.getElementById('read-idle-block').style.display='block';
+  document.getElementById('read-record-block').style.display='none';
+  document.getElementById('read-fallback-wrap').style.display='none';
+  setOnAir('read-onair','read-onair-text',false);
+  buildVu('read-vu-meter');
+}
+function startReadRecording(){
+  document.getElementById('read-idle-block').style.display='none';
+  document.getElementById('read-record-block').style.display='block';
+  setOnAir('read-onair','read-onair-text',true);
+  animateVu('read-vu-meter',true);
+  state.transcript = "";
+  state.readSeconds = 0;
+  updateReadTimer(0);
+
+  const rec = getRecognition();
+  if(rec){
+    state.recognition = rec;
+    let finalText = "";
+    rec.onresult = (e)=>{
+      let interim = "";
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        const t = e.results[i][0].transcript;
+        if(e.results[i].isFinal) finalText += t + " ";
+        else interim += t;
+      }
+      state.transcript = (finalText + " " + interim).trim();
+    };
+    rec.onerror = ()=>{ showReadFallback(); };
+    rec.onend = ()=>{
+      if(document.getElementById('read-record-block').style.display==='block'){
+        try{ rec.start(); }catch(e){}
+      }
+    };
+    try{ rec.start(); }catch(e){ showReadFallback(); }
+  } else {
+    showReadFallback();
+  }
+
+  clearInterval(state.recordInterval);
+  state.recordInterval = setInterval(()=>{
+    state.readSeconds++;
+    updateReadTimer(state.readSeconds);
+    if(state.readSeconds>=90){ clearInterval(state.recordInterval); stopReadRecording(); }
+  },1000);
+}
+function updateReadTimer(s){
+  const m=Math.floor(s/60), sec=s%60;
+  document.getElementById('read-timer').textContent = m+":"+String(sec).padStart(2,'0');
+}
+function showReadFallback(){ document.getElementById('read-fallback-wrap').style.display='block'; }
+function stopReadRecording(){
+  clearInterval(state.recordInterval);
+  animateVu('read-vu-meter',false);
+  setOnAir('read-onair','read-onair-text',false);
+  if(state.recognition){ try{state.recognition.onend=null; state.recognition.stop();}catch(e){} }
+  const finalTranscript = state.transcript.trim();
+  if(!finalTranscript){ showReadFallback(); return; }
+  goReadResult(finalTranscript);
+}
+function submitReadFallback(){
+  const txt = document.getElementById('read-fallback-text').value.trim();
+  if(!txt){ alert('Please type something first.'); return; }
+  clearInterval(state.recordInterval);
+  goReadResult(txt);
+}
+function goReadResult(transcript){
+  showScreen('screen-read-result');
+  document.getElementById('read-result-loading').style.display='flex';
+  document.getElementById('read-result-content').style.display='none';
+  fetchReadFeedback(state.paragraph, state.level, transcript);
+}
+
+/* ---------------- UI HELPERS ---------------- */
+function setOnAir(boxId,textId,live){
+  const box = document.getElementById(boxId);
+  box.classList.toggle('live', live);
+  document.getElementById(textId).textContent = live ? "ON AIR" : "STANDBY";
+}
+function buildVu(id){
+  const el = document.getElementById(id);
+  el.innerHTML="";
+  for(let i=0;i<16;i++){ const s=document.createElement('span'); el.appendChild(s); }
+}
+function animateVu(id,on){
+  const el = document.getElementById(id);
+  el.classList.toggle('live',on);
+  clearInterval(state.vuInterval);
+  if(on){
+    state.vuInterval = setInterval(()=>{
+      el.querySelectorAll('span').forEach(s=>{ s.style.height = (on ? (4+Math.random()*28) : 6)+'px'; });
+    },140);
+  } else {
+    el.querySelectorAll('span').forEach(s=>{ s.style.height='6px'; });
+  }
+}
+
+/* ---------------- WORD DIFF (reading accuracy) ---------------- */
+function normWords(str){
+  return str.toLowerCase().replace(/[^a-z0-9'\s]/g,'').split(/\s+/).filter(Boolean);
+}
+function computeAccuracy(original, spoken){
+  const a = normWords(original), b = new Set(normWords(spoken));
+  let hits=0;
+  const marks = a.map(w=>{ const ok=b.has(w); if(ok) hits++; return {w,ok}; });
+  const pct = a.length ? Math.round((hits/a.length)*100) : 0;
+  return {pct, marks};
+}
+function renderParagraphDiff(marks){
+  const box = document.getElementById('read-paragraph');
+  box.innerHTML = marks.map(m=>`<span class="w ${m.ok?'hit':'miss'}">${escapeHtml(m.w)}</span>`).join(' ');
+}
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ---------------- CLAUDE API CALLS ---------------- */
+async function callClaude(systemPrompt, userPrompt){
+  const resp = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      model:"claude-sonnet-4-6",
+      max_tokens:1000,
+      system: systemPrompt,
+      messages:[{role:"user", content:userPrompt}]
+    })
+  });
+  const data = await resp.json();
+  const text = (data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('\n');
+  const clean = text.replace(/```json/g,'').replace(/```/g,'').trim();
+  return JSON.parse(clean);
+}
+
+async function fetchSpeakFeedback(topic, level, transcript){
+  const sys = "You are a supportive but honest English speaking coach for a non-native learner. You will receive a speech-to-text transcript, which may contain small recognition errors — judge fluency and grammar generously around those. Respond with ONLY valid JSON, no markdown fences, no extra text, matching exactly this shape: {\"overallScore\":number(1-10),\"fluency\":number(1-10),\"grammar\":number(1-10),\"vocabulary\":number(1-10),\"coherence\":number(1-10),\"summaryFeedback\":string(2-3 sentences, direct and encouraging),\"corrections\":[{\"original\":string,\"corrected\":string,\"explanation\":string}] (max 5, only real mistakes, skip if transcript is too short/empty),\"strengths\":[string] (max 3),\"tips\":[string] (max 3, concrete and actionable)}";
+  const user = `Level: ${level}\nTopic given to the student: "${topic}"\nStudent's spoken answer (transcribed, ~1 minute): "${transcript}"\n\nEvaluate this as a 1-minute impromptu spoken answer at the "${level}" difficulty level. Return only the JSON object.`;
+  try{
+    const data = await callClaude(sys,user);
+    renderSpeakResult(data);
+  }catch(err){
+    document.getElementById('speak-result-loading').innerHTML = `<div style="color:var(--red);text-align:center;">Couldn't get feedback right now. Please try again.<br><span style="color:var(--muted);font-size:11px;">${escapeHtml(String(err))}</span></div>`;
+  }
+}
+
+async function fetchReadFeedback(paragraph, level, transcript){
+  const acc = computeAccuracy(paragraph, transcript);
+  renderParagraphDiff(acc.marks);
+  const sys = "You are a supportive English pronunciation and reading coach. You'll get an original paragraph and a speech-to-text transcript of a learner reading it aloud. Word mismatches often indicate mispronunciation, skipped words, or recognition noise. Respond with ONLY valid JSON, no markdown, matching exactly: {\"pronunciationFeedback\":string(2-3 sentences),\"pacingFeedback\":string(1-2 sentences),\"likelyTrickyWords\":[string] (max 6, words from the original paragraph that were likely mispronounced or skipped, based on the mismatch),\"tips\":[string] (max 3, concrete),\"encouragement\":string(1 short sentence)}";
+  const user = `Level: ${level}\nOriginal paragraph: "${paragraph}"\nWhat the speech recognizer heard: "${transcript}"\nWord match accuracy: ${acc.pct}%\n\nReturn only the JSON object.`;
+  try{
+    const data = await callClaude(sys,user);
+    renderReadResult(data, acc.pct);
+  }catch(err){
+    document.getElementById('read-result-loading').innerHTML = `<div style="color:var(--red);text-align:center;">Couldn't get feedback right now. Please try again.<br><span style="color:var(--muted);font-size:11px;">${escapeHtml(String(err))}</span></div>`;
+  }
+}
+
+/* ---------------- RENDER RESULTS ---------------- */
+function scoreBar(name,val){
+  return `<div class="bar-row"><div class="name">${name}</div><div class="bar-track"><div class="bar-fill" style="width:${val*10}%"></div></div><div class="val">${val}/10</div></div>`;
+}
+function renderSpeakResult(d){
+  document.getElementById('speak-result-loading').style.display='none';
+  const c = document.getElementById('speak-result-content');
+  c.style.display='block';
+  let corrHtml = '';
+  if(d.corrections && d.corrections.length){
+    corrHtml = `<div class="section-title">Corrections</div>` + d.corrections.map(x=>`
+      <div class="fix-item">
+        <div class="orig">${escapeHtml(x.original)}</div>
+        <div class="corr">→ ${escapeHtml(x.corrected)}</div>
+        <div class="why">${escapeHtml(x.explanation)}</div>
+      </div>`).join('');
+  }
+  c.innerHTML = `
+    <div class="result">
+      <div class="score-hero"><div class="num">${d.overallScore}</div><div class="lbl">OVERALL SCORE<br>OUT OF 10</div></div>
+      <div class="bars">
+        ${scoreBar('Fluency', d.fluency)}
+        ${scoreBar('Grammar', d.grammar)}
+        ${scoreBar('Vocabulary', d.vocabulary)}
+        ${scoreBar('Coherence', d.coherence)}
+      </div>
+      <div class="section-title">Feedback</div>
+      <div class="feedback-text">${escapeHtml(d.summaryFeedback)}</div>
+      ${corrHtml}
+      ${d.strengths && d.strengths.length ? `<div class="section-title">Strengths</div><ul class="plain">${d.strengths.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+      ${d.tips && d.tips.length ? `<div class="section-title">Tips</div><ul class="plain">${d.tips.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+    </div>`;
+}
+function renderReadResult(d, pct){
+  document.getElementById('read-result-loading').style.display='none';
+  const c = document.getElementById('read-result-content');
+  c.style.display='block';
+  c.innerHTML = `
+    <div class="result">
+      <div class="score-hero"><div class="num">${pct}%</div><div class="lbl">WORD MATCH<br>ACCURACY</div></div>
+      <div class="section-title">Pronunciation</div>
+      <div class="feedback-text">${escapeHtml(d.pronunciationFeedback)}</div>
+      <div class="section-title">Pacing</div>
+      <div class="feedback-text">${escapeHtml(d.pacingFeedback)}</div>
+      ${d.likelyTrickyWords && d.likelyTrickyWords.length ? `<div class="section-title">Words to practice</div><ul class="plain">${d.likelyTrickyWords.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+      ${d.tips && d.tips.length ? `<div class="section-title">Tips</div><ul class="plain">${d.tips.map(s=>`<li>${escapeHtml(s)}</li>`).join('')}</ul>` : ''}
+      <div class="section-title">Keep going</div>
+      <div class="feedback-text">${escapeHtml(d.encouragement)}</div>
+    </div>`;
+}
+</script>
+</body>
+</html>
